@@ -38,19 +38,24 @@ class BowlingScene extends Scene {
   }
 
   async create(){
-    
+    /** @type {Record<string, AssetContainer>} */
+    this.models = {};
+    /** @type {Record<string, Mesh[]>} */
+    this.gameObjects = {};
+    this.gameObjects.pins = [];
     const light = new HemisphericLight("light", new Vector3(1, 1, 0), this); 
     // const camera = new UniversalCamera("camera", new Vector3(2, 2, 0), this);
-    const camera = new UniversalCamera("camera", new Vector3(0, 1, -19.16-2), this);
+    const camera = new UniversalCamera("camera", new Vector3(0, 1, -(TOTAL_LANE_LENGTH+APPROACH_LENGTH+2)), this);
     camera.setTarget(Vector3.Zero());
+    this.models.pin = await loadModel(this, "pin.glb");
+    this.models.ball = await loadModel(this, "ball.glb");
     await this.createPins(); 
-    await this.createLane();
-    await this.createGutters();
+    this.createLane();
+    this.createGutters();
     return this;
   }
 
-  async createLane(){
-
+  createLane(){
     const lane = MeshBuilder.CreateBox("lane", {
       width: LANE_WIDTH,
       height: LANE_DEPTH,
@@ -63,9 +68,16 @@ class BowlingScene extends Scene {
       depth: PIN_DECK_LENGTH
     }, this);
     pin_deck.position = new Vector3(0, -(LANE_DEPTH/2), PIN_DECK_LENGTH/2);
+    const approach = MeshBuilder.CreateBox("approach", {
+      height: LANE_DEPTH,
+      width: LANE_WIDTH + (GUTTER_WIDTH*2),
+      depth: APPROACH_LENGTH
+    }, this);
+    approach.position = new Vector3(0, -(LANE_DEPTH/2), -((APPROACH_LENGTH/2)+LANE_LENGTH));
+    return { lane, pin_deck, approach };
   }
 
-  async createGutters(){
+  createGutters(){
     const curvePoints = [
       new Vector3(-(GUTTER_WIDTH/2), GUTTER_DEPTH/2, 0),
       new Vector3(0, -(GUTTER_DEPTH/2), 0),
@@ -90,6 +102,7 @@ class BowlingScene extends Scene {
 
     const gutter2 = gutter.createInstance("gutter2");
     gutter.position = new Vector3(-(LANE_WIDTH/2+GUTTER_WIDTH/2), -(GUTTER_DEPTH/2)-GUTTER_OFFSET, -(TOTAL_LANE_LENGTH/2)+(PIN_DECK_LENGTH));
+    return { gutter, gutter2 };
   }
 
   async createPins(){
@@ -107,7 +120,7 @@ class BowlingScene extends Scene {
       new Vector3(xTranslation(12, 60),0,zTranslation(12, 60)),
       new Vector3(xTranslation(12, 60),0,zTranslation(12, 60)),
     ];
-    const pin = await loadModel(this, "Pin_High_Poly.glb");
+    const pin = this.models.pin;
     /** @type {Mesh} **/
     const pin1 = pin.instantiateModelsToScene().rootNodes[0];
     pin1.position = startingLocation.add(pinLocations[0]);
@@ -129,8 +142,7 @@ class BowlingScene extends Scene {
     pin9.position = pin5.position.add(pinLocations[8]);
     const pin10 = pin.instantiateModelsToScene().rootNodes[0];
     pin10.position = pin6.position.add(pinLocations[9]);
-    
-
+    this.gameObjects.pins.push(pin1, pin2, pin3, pin4, pin5, pin6, pin7, pin8, pin9, pin10);
   }
 }
 
