@@ -49,9 +49,11 @@ class BowlingScene extends Scene {
     camera.setTarget(Vector3.Zero());
     this.models.pin = await loadModel(this, "pin.glb");
     this.models.ball = await loadModel(this, "ball.glb");
-    await this.createPins(); 
+    this.createPins(); 
     this.createLane();
     this.createGutters();
+    this.gameObjects.ball = [this.models.ball.instantiateModelsToScene(n => n).rootNodes[0]];
+    this.gameObjects.ball[0].position = new Vector3(0, 0, -(TOTAL_LANE_LENGTH+APPROACH_LENGTH-1));
     return this;
   }
 
@@ -105,7 +107,7 @@ class BowlingScene extends Scene {
     return { gutter, gutter2 };
   }
 
-  async createPins(){
+  createPins(){
     const pins = [];
     const startingLocation = Vector3.Zero();
     const pinLocations = [
@@ -122,25 +124,25 @@ class BowlingScene extends Scene {
     ];
     const pin = this.models.pin;
     /** @type {Mesh} **/
-    const pin1 = pin.instantiateModelsToScene().rootNodes[0];
+    const pin1 = pin.instantiateModelsToScene(n => n).rootNodes[0];
     pin1.position = startingLocation.add(pinLocations[0]);
-    const pin2 = pin.instantiateModelsToScene().rootNodes[0];
+    const pin2 = pin.instantiateModelsToScene(n => n).rootNodes[0];
     pin2.position = pin1.position.add(pinLocations[1]);
-    const pin3 = pin.instantiateModelsToScene().rootNodes[0];
+    const pin3 = pin.instantiateModelsToScene(n => n).rootNodes[0];
     pin3.position = pin1.position.add(pinLocations[2]);
-    const pin4 = pin.instantiateModelsToScene().rootNodes[0];
+    const pin4 = pin.instantiateModelsToScene(n => n).rootNodes[0];
     pin4.position = pin2.position.add(pinLocations[3]);
-    const pin5 = pin.instantiateModelsToScene().rootNodes[0];
+    const pin5 = pin.instantiateModelsToScene(n => n).rootNodes[0];
     pin5.position = pin2.position.add(pinLocations[4]);
-    const pin6 = pin.instantiateModelsToScene().rootNodes[0];
+    const pin6 = pin.instantiateModelsToScene(n => n).rootNodes[0];
     pin6.position = pin3.position.add(pinLocations[5]);
-    const pin7 = pin.instantiateModelsToScene().rootNodes[0];
+    const pin7 = pin.instantiateModelsToScene(n => n).rootNodes[0];
     pin7.position = pin4.position.add(pinLocations[6]);
-    const pin8 = pin.instantiateModelsToScene().rootNodes[0];
+    const pin8 = pin.instantiateModelsToScene(n => n).rootNodes[0];
     pin8.position = pin4.position.add(pinLocations[7]);
-    const pin9 = pin.instantiateModelsToScene().rootNodes[0];
+    const pin9 = pin.instantiateModelsToScene(n => n).rootNodes[0];
     pin9.position = pin5.position.add(pinLocations[8]);
-    const pin10 = pin.instantiateModelsToScene().rootNodes[0];
+    const pin10 = pin.instantiateModelsToScene(n => n).rootNodes[0];
     pin10.position = pin6.position.add(pinLocations[9]);
     this.gameObjects.pins.push(pin1, pin2, pin3, pin4, pin5, pin6, pin7, pin8, pin9, pin10);
   }
