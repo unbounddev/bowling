@@ -48,8 +48,7 @@ class BowlingScene extends Scene {
     /** @type {Record<string, Mesh[]>} */
     this.gameObjects = {};
     this.gameObjects.pins = [];
-    const light = new HemisphericLight("light", new Vector3(1, 1, 0), this); 
-    // const camera = new UniversalCamera("camera", new Vector3(0, 1, -1), this);
+    const light = new HemisphericLight("light", new Vector3(1, 1, 0), this);
     const camera = new UniversalCamera("camera", new Vector3(0, 1, -(TOTAL_LANE_LENGTH+APPROACH_LENGTH+2)), this);
     camera.setTarget(Vector3.Zero());
 
@@ -88,7 +87,6 @@ class BowlingScene extends Scene {
       { mass: 0 },
       this
     );
-    // this.physicsViewer.showBody(laneAggregate.body)
     const pinDeck = MeshBuilder.CreateBox("pin_deck", {
       width: LANE_WIDTH,
       height: LANE_DEPTH,
@@ -138,9 +136,20 @@ class BowlingScene extends Scene {
       sideOrientation: Mesh.DOUBLESIDE
     }, this);
     gutter.position = new Vector3(LANE_WIDTH/2+GUTTER_WIDTH/2, -(GUTTER_DEPTH/2)-GUTTER_OFFSET, -(TOTAL_LANE_LENGTH/2)+(PIN_DECK_LENGTH));
-
+    const gutterAggregate = new PhysicsAggregate(
+      gutter,
+      PhysicsShapeType.MESH,
+      { mass: 0 },
+      this
+    );
     const gutter2 = gutter.createInstance("gutter2");
-    gutter.position = new Vector3(-(LANE_WIDTH/2+GUTTER_WIDTH/2), -(GUTTER_DEPTH/2)-GUTTER_OFFSET, -(TOTAL_LANE_LENGTH/2)+(PIN_DECK_LENGTH));
+    gutter2.position = new Vector3(-(LANE_WIDTH/2+GUTTER_WIDTH/2), -(GUTTER_DEPTH/2)-GUTTER_OFFSET, -(TOTAL_LANE_LENGTH/2)+(PIN_DECK_LENGTH));
+    const gutter2Aggregate = new PhysicsAggregate(
+      gutter2,
+      PhysicsShapeType.MESH,
+      { mass: 0 },
+      this
+    );
     return { gutter, gutter2 };
   }
 
