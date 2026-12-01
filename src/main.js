@@ -1,9 +1,11 @@
 import "./styles.css";
-import { Engine, Scene, HemisphericLight, Vector3, Curve3, FreeCamera, UniversalCamera, LoadAssetContainerAsync, Mesh, MeshBuilder } from "@babylonjs/core";
+import { Engine, Scene, HemisphericLight, Vector3, Curve3, FreeCamera, UniversalCamera, LoadAssetContainerAsync, Mesh, MeshBuilder, PhysicsViewer, HavokPlugin, PhysicsAggregate, PhysicsShapeType, PhysicsShapeSphere } from "@babylonjs/core";
 import "@babylonjs/loaders/glTF";
+import HavokPhysics from "@babylonjs/havok";
 
 const METER_TO_INCH = 100/2.54;
 const inchesToMeters = (inches) => inches * 0.0254;
+const poundsToKilograms = (pounds) => pounds * 0.45359237;
 const rad = (deg) => deg * (Math.PI/180);
 const xTranslation = (distance, angle) => inchesToMeters(distance) * Math.cos(rad(angle));
 const zTranslation = (distance, angle) => inchesToMeters(distance) * Math.sin(rad(angle)); 
@@ -24,6 +26,9 @@ const LANE_DEPTH = GUTTER_DEPTH + GUTTER_OFFSET;
 const canvas = document.getElementById("renderCanvas");
 /** @type {Engine} */
 const engine = new Engine(canvas, true);
+
+const havokInstance = await HavokPhysics();
+const havokPlugin = new HavokPlugin(true, havokInstance);
 
 async function loadModel(scene, modelName){
   const container = await LoadAssetContainerAsync(`/assets/models/${modelName}`, scene); 
@@ -47,13 +52,26 @@ class BowlingScene extends Scene {
     // const camera = new UniversalCamera("camera", new Vector3(2, 2, 0), this);
     const camera = new UniversalCamera("camera", new Vector3(0, 1, -(TOTAL_LANE_LENGTH+APPROACH_LENGTH+2)), this);
     camera.setTarget(Vector3.Zero());
+
+    this.enablePhysics(new Vector3(0, -9.81, 0), havokPlugin);
+    const physicsViewer = new PhysicsViewer(this);
+
     this.models.pin = await loadModel(this, "pin.glb");
     this.models.ball = await loadModel(this, "ball.glb");
     this.createPins(); 
     this.createLane();
     this.createGutters();
     this.gameObjects.ball = [this.models.ball.instantiateModelsToScene(n => n).rootNodes[0]];
-    this.gameObjects.ball[0].position = new Vector3(0, 0, -(TOTAL_LANE_LENGTH+APPROACH_LENGTH-1));
+    this.gameObjects.ball[0].position = new Vector3(0, 1, -(TOTAL_LANE_LENGTH+APPROACH_LENGTH-1));
+    const ballMesh = this.gameObjects.ball[0];
+    const ballBoundingInfo = ballMesh.getChildren()[0].getChildren()[0].getBoundingInfo();
+    const ballSize = ballBoundingInfo.maximum.subtract(ballBoundingInfo.minimum);
+    const ballAggregate = new PhysicsAggregate(
+      ballMesh,
+      new PhysicsShapeSphere(new Vector3(0, ballSize.x/2, 0),ballSize.x/2, this),
+      { mass: poundsToKilograms(15) },
+      this
+    );
     return this;
   }
 
@@ -76,6 +94,12 @@ class BowlingScene extends Scene {
       depth: APPROACH_LENGTH
     }, this);
     approach.position = new Vector3(0, -(LANE_DEPTH/2), -((APPROACH_LENGTH/2)+LANE_LENGTH));
+    const approachAggregate = new PhysicsAggregate(
+      approach,
+      PhysicsShapeType.BOX,
+      { mass: 0 },
+      this
+    );
     return { lane, pin_deck, approach };
   }
 
@@ -149,7 +173,7 @@ class BowlingScene extends Scene {
 }
 
 const scene = await new BowlingScene(engine).create();
-
+await scene.whenReadyAsync();
 // Register a render loop to repeatedly render the scene
 engine.runRenderLoop(function () {
   scene.render();
