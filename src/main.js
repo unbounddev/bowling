@@ -49,12 +49,12 @@ class BowlingScene extends Scene {
     this.gameObjects = {};
     this.gameObjects.pins = [];
     const light = new HemisphericLight("light", new Vector3(1, 1, 0), this); 
-    // const camera = new UniversalCamera("camera", new Vector3(2, 2, 0), this);
+    // const camera = new UniversalCamera("camera", new Vector3(0, 1, -1), this);
     const camera = new UniversalCamera("camera", new Vector3(0, 1, -(TOTAL_LANE_LENGTH+APPROACH_LENGTH+2)), this);
     camera.setTarget(Vector3.Zero());
 
     this.enablePhysics(new Vector3(0, -9.81, 0), havokPlugin);
-    const physicsViewer = new PhysicsViewer(this);
+    this.physicsViewer = new PhysicsViewer(this);
 
     this.models.pin = await loadModel(this, "pin.glb");
     this.models.ball = await loadModel(this, "ball.glb");
@@ -82,12 +82,25 @@ class BowlingScene extends Scene {
       depth: LANE_LENGTH
     }, this);
     lane.position = new Vector3(0, -(LANE_DEPTH/2), -(LANE_LENGTH/2));
-    const pin_deck = MeshBuilder.CreateBox("pin_deck", {
+    const laneAggregate = new PhysicsAggregate(
+      lane,
+      PhysicsShapeType.BOX,
+      { mass: 0 },
+      this
+    );
+    // this.physicsViewer.showBody(laneAggregate.body)
+    const pinDeck = MeshBuilder.CreateBox("pin_deck", {
       width: LANE_WIDTH,
       height: LANE_DEPTH,
       depth: PIN_DECK_LENGTH
     }, this);
-    pin_deck.position = new Vector3(0, -(LANE_DEPTH/2), PIN_DECK_LENGTH/2);
+    pinDeck.position = new Vector3(0, -(LANE_DEPTH/2), PIN_DECK_LENGTH/2);
+    const pinDeckAggregate = new PhysicsAggregate(
+      pinDeck,
+      PhysicsShapeType.BOX,
+      { mass: 0 },
+      this
+    );
     const approach = MeshBuilder.CreateBox("approach", {
       height: LANE_DEPTH,
       width: LANE_WIDTH + (GUTTER_WIDTH*2),
@@ -100,7 +113,7 @@ class BowlingScene extends Scene {
       { mass: 0 },
       this
     );
-    return { lane, pin_deck, approach };
+    return { lane, pinDeck, approach };
   }
 
   createGutters(){
