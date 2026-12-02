@@ -1,5 +1,5 @@
 import "./styles.css";
-import { Engine, Scene, HemisphericLight, Vector3, Curve3, FreeCamera, UniversalCamera, LoadAssetContainerAsync, Mesh, MeshBuilder, PhysicsViewer, HavokPlugin, PhysicsAggregate, PhysicsShapeType, PhysicsShapeSphere } from "@babylonjs/core";
+import { Engine, Scene, HemisphericLight, Vector3, Curve3, FreeCamera, UniversalCamera, LoadAssetContainerAsync, Mesh, MeshBuilder, PhysicsViewer, HavokPlugin, PhysicsAggregate, PhysicsShapeType, PhysicsShapeSphere, PhysicsShapeConvexHull, TransformNode } from "@babylonjs/core";
 import "@babylonjs/loaders/glTF";
 import HavokPhysics from "@babylonjs/havok";
 
@@ -154,6 +154,7 @@ class BowlingScene extends Scene {
   }
 
   createPins(){
+    /** @type {TransformNode[]} */
     const pins = [];
     const startingLocation = Vector3.Zero();
     const pinLocations = [
@@ -169,28 +170,49 @@ class BowlingScene extends Scene {
       new Vector3(xTranslation(12, 60),0,zTranslation(12, 60)),
     ];
     const pin = this.models.pin;
-    /** @type {Mesh} **/
-    const pin1 = pin.instantiateModelsToScene(n => n).rootNodes[0];
+    /** @type {TransformNode} **/
+    const pin1 = pin.instantiateModelsToScene(n => n).rootNodes[0].getChildren()[0];
     pin1.position = startingLocation.add(pinLocations[0]);
-    const pin2 = pin.instantiateModelsToScene(n => n).rootNodes[0];
+    pins.push(pin1);
+    const pin2 = pin.instantiateModelsToScene(n => n).rootNodes[0].getChildren()[0];
     pin2.position = pin1.position.add(pinLocations[1]);
-    const pin3 = pin.instantiateModelsToScene(n => n).rootNodes[0];
+    pins.push(pin2);
+    const pin3 = pin.instantiateModelsToScene(n => n).rootNodes[0].getChildren()[0];
     pin3.position = pin1.position.add(pinLocations[2]);
-    const pin4 = pin.instantiateModelsToScene(n => n).rootNodes[0];
+    pins.push(pin3);
+    const pin4 = pin.instantiateModelsToScene(n => n).rootNodes[0].getChildren()[0];
     pin4.position = pin2.position.add(pinLocations[3]);
-    const pin5 = pin.instantiateModelsToScene(n => n).rootNodes[0];
+    pins.push(pin4);
+    const pin5 = pin.instantiateModelsToScene(n => n).rootNodes[0].getChildren()[0];
     pin5.position = pin2.position.add(pinLocations[4]);
-    const pin6 = pin.instantiateModelsToScene(n => n).rootNodes[0];
+    pins.push(pin5);
+    const pin6 = pin.instantiateModelsToScene(n => n).rootNodes[0].getChildren()[0];
     pin6.position = pin3.position.add(pinLocations[5]);
-    const pin7 = pin.instantiateModelsToScene(n => n).rootNodes[0];
+    pins.push(pin6);
+    const pin7 = pin.instantiateModelsToScene(n => n).rootNodes[0].getChildren()[0];
     pin7.position = pin4.position.add(pinLocations[6]);
-    const pin8 = pin.instantiateModelsToScene(n => n).rootNodes[0];
+    pins.push(pin7);
+    const pin8 = pin.instantiateModelsToScene(n => n).rootNodes[0].getChildren()[0];
     pin8.position = pin4.position.add(pinLocations[7]);
-    const pin9 = pin.instantiateModelsToScene(n => n).rootNodes[0];
+    pins.push(pin8);
+    const pin9 = pin.instantiateModelsToScene(n => n).rootNodes[0].getChildren()[0];
     pin9.position = pin5.position.add(pinLocations[8]);
-    const pin10 = pin.instantiateModelsToScene(n => n).rootNodes[0];
+    pins.push(pin9);
+    const pin10 = pin.instantiateModelsToScene(n => n).rootNodes[0].getChildren()[0];
     pin10.position = pin6.position.add(pinLocations[9]);
-    this.gameObjects.pins.push(pin1, pin2, pin3, pin4, pin5, pin6, pin7, pin8, pin9, pin10);
+    pins.push(pin10);
+    const pinShape = new PhysicsShapeConvexHull(pin.meshes[1], this);
+    // create physics aggregates
+    for (const p of pins){
+      const pinAggregate = new PhysicsAggregate(
+        p,
+        pinShape,
+        { mass: poundsToKilograms(3.5) },
+        this
+      );
+    }
+    
+    return pins;
   }
 }
 
