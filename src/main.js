@@ -60,17 +60,18 @@ class BowlingScene extends Scene {
     this.createPins(); 
     this.createLane();
     this.createGutters();
-    this.gameObjects.ball = [this.models.ball.instantiateModelsToScene(n => n).rootNodes[0]];
+    this.gameObjects.ball = [this.models.ball.instantiateModelsToScene(n => n).rootNodes[0].getChildren()[0]];
     this.gameObjects.ball[0].position = new Vector3(0, 1, -(TOTAL_LANE_LENGTH+APPROACH_LENGTH-1));
-    const ballMesh = this.gameObjects.ball[0];
-    const ballBoundingInfo = ballMesh.getChildren()[0].getChildren()[0].getBoundingInfo();
+    const ball = this.gameObjects.ball[0];
+    const ballBoundingInfo = ball.getChildren()[0].getBoundingInfo();
     const ballSize = ballBoundingInfo.maximum.subtract(ballBoundingInfo.minimum);
     const ballAggregate = new PhysicsAggregate(
-      ballMesh,
-      new PhysicsShapeSphere(new Vector3(0, ballSize.x/2, 0),ballSize.x/2, this),
+      ball,
+      new PhysicsShapeSphere(new Vector3(0, 0, 0),ballSize.x/2, this),
       { mass: poundsToKilograms(15) },
       this
     );
+    this.physicsViewer.showBody(ballAggregate.body)
     return this;
   }
 
