@@ -71,7 +71,6 @@ class BowlingScene extends Scene {
       { mass: poundsToKilograms(15) },
       this
     );
-    this.physicsViewer.showBody(ballAggregate.body)
     return this;
   }
 
@@ -133,7 +132,6 @@ class BowlingScene extends Scene {
     const gutter = MeshBuilder.ExtrudeShape("gutter", {
       shape: profile,
       path: [new Vector3(0, 0, -(TOTAL_LANE_LENGTH/2)), new Vector3(0, 0, TOTAL_LANE_LENGTH/2)],
-      // cap: Mesh.CAP_ALL,
       sideOrientation: Mesh.DOUBLESIDE
     }, this);
     gutter.position = new Vector3(LANE_WIDTH/2+GUTTER_WIDTH/2, -(GUTTER_DEPTH/2)-GUTTER_OFFSET, -(TOTAL_LANE_LENGTH/2)+(PIN_DECK_LENGTH));
@@ -219,12 +217,10 @@ class BowlingScene extends Scene {
 
 const scene = await new BowlingScene(engine).create();
 await scene.whenReadyAsync();
-// Register a render loop to repeatedly render the scene
 engine.runRenderLoop(function () {
   scene.render();
 });
 
-// Watch for browser/canvas resize events
 window.addEventListener("resize", function () {
   engine.resize();
 });
